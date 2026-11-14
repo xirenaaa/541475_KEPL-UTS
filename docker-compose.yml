@@ -1,7 +1,7 @@
 services:
-  # Database service (MySQL)
+  # Database service (MariaDB/MySQL)
   db:
-    image: mysql:8.0
+    image: mariadb:10.11
     container_name: perpustakaan-db
     restart: unless-stopped
     environment:
@@ -95,6 +95,98 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Prometheus Monitoring Service (Soal 1)
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: perpustakaan-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/usr/share/prometheus/console_libraries"
+      - "--web.console.templates=/usr/share/prometheus/consoles"
+      - "--web.enable-lifecycle"
+    networks:
+      - perpustakaan-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Grafana Visualization Service (Soal 1 & 6)
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: perpustakaan-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=Perpustakaan2026!Secure
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
+    networks:
+      - perpustakaan-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # cAdvisor Container Metrics Service (Soal 1)
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: perpustakaan-cadvisor
+    restart: unless-stopped
+    ports:
+      - "8085:8080"
+    command:
+      - "--containerd=/run/containerd/containerd.sock"
+      - "--containerd-namespace=moby"
+    volumes:
+      - /:/rootfs:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
+    privileged: true
+    devices:
+      - /dev/kmsg
+    networks:
+      - perpustakaan-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Node Exporter Host Metrics Service (Soal 1)
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: perpustakaan-node-exporter
+    restart: unless-stopped
+    ports:
+      - "9100:9100"
+    networks:
+      - perpustakaan-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 networks:
   perpustakaan-net:
     driver: bridge
@@ -102,3 +194,7 @@ networks:
 volumes:
   db_data:
     name: perpustakaan-db-data
+  prometheus_data:
+    name: perpustakaan-prometheus-data
+  grafana_data:
+    name: perpustakaan-grafana-data

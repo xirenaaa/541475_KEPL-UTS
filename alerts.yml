@@ -1,0 +1,12 @@
+groups:
+  - name: perpustakaan_alerts
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Layanan {{ $labels.job }} ({{ $labels.instance }}) tidak aktif"
+          description: "Target {{ $labels.instance }} dari job {{ $labels.job }} tidak dapat dihubungi selama lebih dari 30 detik."
+          action: "Segera lakukan investigasi log kontainer dengan perintah 'docker compose logs {{ $labels.job }}', periksa status kontainer melalui 'docker compose ps', dan jalankan kembali layanan menggunakan 'docker compose start {{ $labels.job }}'."
