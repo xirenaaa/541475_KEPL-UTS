@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-11-28T13:10:46.829163+00:00",
+  "createdAt": "2026-11-28T13:25:48.737029+00:00",
   "captures": [
     {
       "file": "docker-native.jpg",
@@ -60,9 +60,9 @@
     {
       "file": "red-tests.jpg",
       "format": "JPEG",
-      "width": 1536,
-      "height": 816,
-      "sha256": "afb997f7e6c401d6208bac3511ad424b0863104fe1858f9fab5799bbee97393a",
+      "width": 1443,
+      "height": 864,
+      "sha256": "d77f671079eda0c41afbfbba3c5152566829bf8e2f5b4f2147f6728b8a9bbe3e",
       "source": "native VS Code Test Explorer running local PHPUnit"
     }
   ],
