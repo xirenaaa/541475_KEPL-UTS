@@ -11,7 +11,13 @@ Dokumen dan tes ditulis sebelum implementasi dalam enam commit sesuai
 - [Tes API](backend/tests/Feature/FavoriteTest.php) dan
   [tes batasan database](backend/tests/Feature/FavoriteSchemaTest.php)
 - [Laporan PDF P11b](P11b_541475_Falah_Auladi.pdf)
+- [Paket screenshot asli JPG](P11b_Screenshot_Asli_JPG.zip)
 - [Bukti merah/hijau, screenshot fitur, dan cara reproduksi](evidence/p11b/README.md)
+
+Revisi laporan mengikuti format contoh pengguna dan memakai screenshot
+JPG asli frontend serta Docker Desktop. Screenshot terminal merah, hijau,
+dan git log masih perlu diambil manual karena akses aplikasi terminal
+diblokir alat kontrol komputer; lihat [petunjuknya](evidence/p11b/real/README.md).
 
 Jalankan `docker compose up -d --build db backend frontend`, lalu buka
 http://localhost:8080. Akun seed: `admin@perpustakaan.com` / `password123`.

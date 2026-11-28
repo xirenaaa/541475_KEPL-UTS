@@ -1,0 +1,50 @@
+{
+  "createdAt": "2026-11-28T09:00:12.872346+00:00",
+  "captures": [
+    {
+      "file": "docker-native.jpg",
+      "format": "JPEG",
+      "width": 1272,
+      "height": 721,
+      "sha256": "e7290d8049cad4c55e904bac3b42b9b585bf7b4d5be69d45976bd0c6dc213845",
+      "source": "native Docker Desktop window"
+    },
+    {
+      "file": "frontend-filter.jpg",
+      "format": "JPEG",
+      "width": 1368,
+      "height": 579,
+      "sha256": "2ae331960405a633457e13503820c142923372427811df1beb36ebada164caa3",
+      "source": "headed browser, live localhost:8080 Compose frontend"
+    },
+    {
+      "file": "frontend-limit.jpg",
+      "format": "JPEG",
+      "width": 1368,
+      "height": 708,
+      "sha256": "bb98ec64f2cce3902a234b718e78f1f6a8c2fb66b4c4f5b1b4911c2c7332c4c1",
+      "source": "headed browser, live localhost:8080 Compose frontend"
+    },
+    {
+      "file": "frontend-remove.jpg",
+      "format": "JPEG",
+      "width": 1368,
+      "height": 518,
+      "sha256": "1bbd496c98830548941f0b1db39360a34ac0c3598403aab62717f8e570eeb240",
+      "source": "headed browser, live localhost:8080 Compose frontend"
+    },
+    {
+      "file": "frontend-three.jpg",
+      "format": "JPEG",
+      "width": 1368,
+      "height": 708,
+      "sha256": "cd38763617414a6c03aa736b279a9680e0fdeb470f8e7633ca33b0309dd34714",
+      "source": "headed browser, live localhost:8080 Compose frontend"
+    }
+  ],
+  "pendingManualCaptures": [
+    "red-terminal.jpg",
+    "green-terminal.jpg",
+    "git-terminal.jpg"
+  ]
+}

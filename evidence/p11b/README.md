@@ -1,5 +1,29 @@
 # Bukti P11b — Favorit pribadi buku
 
+## Revisi format dan screenshot JPG
+
+Laporan terbaru mengikuti format dokumen contoh pengguna: sampul UGM,
+Times New Roman, margin 1 inci, dan bagian A–F. Semua screenshot yang
+dipakai pada laporan terbaru berada di `real/` dalam format **JPEG asli**:
+frontend dari browser headed pada aplikasi Compose nyata dan Docker dari
+jendela native. Gambar HTML transkrip pada laporan awal tidak dipakai lagi.
+
+Pengambilan ulang AC2 merah pada worktree commit `8e5004e` benar-benar
+menghasilkan 422 yang diharapkan tetapi 404 yang diterima. Pengambilan
+ulang hijau menghasilkan 11 tes lulus / 81 assertion. Lognya disimpan di
+`real/red-rerun.txt` dan `real/green-rerun.txt`; file tes tetap sama.
+
+**Belum lengkap untuk bukti terminal:** alat kontrol komputer menolak
+PowerShell dengan `product policy blocks this app`. Screenshot terminal
+merah, hijau, dan git log perlu diambil manual. Simpan sebagai
+`real/red-terminal.jpg`, `real/green-terminal.jpg`, dan `real/git-terminal.jpg`.
+Builder akan memasukkan screenshot asli tersebut setelah tersedia.
+Laporan terbaru menyatakan kekurangan ini; tidak ada gambar terminal tiruan.
+
+Enam commit fitur awal tetap dipertahankan. Perubahan laporan sesudah
+permintaan revisi menjadi commit dokumentasi tambahan, bukan perubahan
+retrospektif pada rencana atau tes. Bagian di bawah mencatat bukti awal.
+
 Repository penyerahan:
 https://github.com/xirenaaa/541475_KEPL-UTS/tree/feature/p11b-favorites
 
