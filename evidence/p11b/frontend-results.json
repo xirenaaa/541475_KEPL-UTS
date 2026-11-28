@@ -1,0 +1,48 @@
+{
+  "base": "http://localhost:8080",
+  "checkedAt": "2026-11-28T08:29:01.435Z",
+  "results": [
+    "PASS AC1: tiga penambahan lewat tombol frontend menghasilkan 201 dan penghitung 3/3.",
+    "PASS AC2/AC7: klik buku keempat ditolak 422; pesan terlihat, jumlah tetap 3, status buku tidak berubah.",
+    "PASS AC1: setelah reload, tiga favorit tetap tersimpan dari API.",
+    "PASS AC7: filter Hanya favorit saya menampilkan tepat tiga buku.",
+    "PASS AC6: hapus favorit menghasilkan 204, penghitung dan filter berubah menjadi dua.",
+    "PASS AC6: slot yang dibebaskan menerima buku keempat dengan 201.",
+    "PASS: tidak ada JavaScript page error; frontend diuji pada http://localhost:8080."
+  ],
+  "apiResponses": [
+    {
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "status": 422
+    },
+    {
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "status": 204
+    },
+    {
+      "method": "POST",
+      "status": 201
+    }
+  ],
+  "pageErrors": []
+}
