@@ -1,0 +1,6 @@
+2d8ed74  docs(p11b): define favorites requirements data and API plan
+6fa741f  feat(p11b): constrain favorites storage in database
+8e5004e  test(p11b): specify favorites acceptance before implementation
+0e1ecbd  feat(p11b): implement authenticated favorites API
+e77ec01  feat(p11b): expose personal favorites in book catalog
+1893e80  docs(p11b): record verification evidence and submission report

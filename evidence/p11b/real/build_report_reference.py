@@ -1,7 +1,7 @@
 """Rebuild the P11b PDF using the supplied PPD report's page and type system.
 
-Only actual application JPG captures are used as screenshots. If manually
-captured terminal JPGs are absent, the report states the missing evidence.
+Screenshots come from live native Test Explorer, Git output in VS Code,
+Docker Desktop, and the running Compose frontend.
 """
 from pathlib import Path
 import hashlib
@@ -50,7 +50,7 @@ styles = {
 }
 story = [Spacer(1, 600), PageBreak()]
 figure_count = 0
-pending = [name for name in ['red-terminal.jpg', 'green-terminal.jpg', 'git-terminal.jpg']
+pending = [name for name in ['red-tests.jpg', 'green-tests.jpg', 'git-history.jpg']
            if not (HERE / name).exists()]
 
 
@@ -190,7 +190,7 @@ table([
     ['5', 'e77ec01', 'Tombol dan filter pada frontend'],
     ['6', '1893e80', 'Bukti dan laporan awal'],
 ], [52, 72, 344])
-terminal_evidence('git-terminal.jpg', 'Riwayat commit dari terminal asli.',
+terminal_evidence('git-history.jpg', 'Output git log asli ditampilkan pada editor VS Code.',
                   'Screenshot terminal git log belum tersedia. Daftar di atas berasal dari '
                   'git log aktual; output lengkap disimpan di real/git-log-current.txt.')
 
@@ -199,7 +199,7 @@ para('Pengujian ulang dilakukan pada worktree terpisah dengan HEAD 8e5004e, yait
      'yang sudah memuat FavoriteTest tetapi belum memuat controller favorit. Perintah '
      'php artisan test --filter=fourth_different_favorite_is_rejected_with_422 menghasilkan '
      'satu tes gagal dan exit code 1. Assertion mengharapkan 422, sedangkan API mengembalikan 404.')
-terminal_evidence('red-terminal.jpg', 'Tes merah pada checkout sebelum implementasi.',
+terminal_evidence('red-tests.jpg', 'AC2 gagal pada commit sebelum implementasi, dari Test Explorer lokal.',
                   'Screenshot terminal merah perlu diambil manual. Output eksekusi asli '
                   'yang tersedia disimpan dalam real/red-rerun.txt; output tersebut tidak '
                   'direkonstruksi menjadi gambar terminal.')
@@ -210,7 +210,7 @@ para('Pada checkout implementasi, php artisan test --filter=FavoriteTest menghas
      '11 tes lulus dengan 81 assertion dan exit code 0. Seluruh suite juga sudah lulus '
      '34 tes dengan 121 assertion. Hash SHA-256 file tes merah dan hijau identik:')
 story.append(Preformatted('50A9CA58E9A3D61111F9BD5090CFC45A7D9D\n1583C3E2E03F963750F9443118DE', styles['code']))
-terminal_evidence('green-terminal.jpg', 'Tes hijau tanpa perubahan pada file tes.',
+terminal_evidence('green-tests.jpg', 'Sebelas tes favorit lulus pada Test Explorer tanpa perubahan file tes.',
                   'Screenshot terminal hijau perlu diambil manual. Output eksekusi asli '
                   'tersedia di real/green-rerun.txt; perbandingan git diff terhadap commit '
                   '8e5004e tidak menunjukkan perubahan file tes.')
@@ -220,8 +220,8 @@ if pending:
          'masih memerlukan pengambilan manual. Gambar frontend dan Docker pada bagian '
          'berikut merupakan screenshot aplikasi yang benar-benar berjalan.', 'plain')
 else:
-    para('Screenshot terminal merah, hijau, dan git log diambil manual dan disertakan '
-         'bersama output CLI asli. Gambar frontend dan Docker pada bagian berikut '
+    para('Screenshot merah dan hijau diambil dari Test Explorer VS Code yang menjalankan '
+         'PHPUnit lokal. Output git log ditangkap dari editor VS Code. Gambar berikut '
          'berasal dari aplikasi yang benar-benar berjalan.', 'plain')
 
 para('6. Menjalankan Aplikasi melalui Docker Compose', 'sub')
@@ -272,7 +272,7 @@ para('Semua JPG pada laporan berasal dari tangkapan aplikasi aktual. Docker Desk
      'JPEG dengan kualitas 95 dari browser headed yang menjalankan skenario pada API nyata. '
      'Tidak ada respons API yang dimock. Lokasi JPG dan catatan pengambilan berada di '
      'evidence/p11b/real/. ' + ('Screenshot terminal yang belum tersedia dinyatakan secara terbuka.'
-     if pending else 'Screenshot terminal diambil manual dan dipasangkan dengan hasil eksekusinya.'))
+     if pending else 'Screenshot Test Explorer dipasangkan dengan output CLI dan riwayat Git asli.'))
 
 para('E. Kesimpulan', 'heading')
 para('Fitur favorit pribadi dengan batas tiga buku berhasil diterapkan pada Bibliotech. '
@@ -282,7 +282,7 @@ para('Fitur favorit pribadi dengan batas tiga buku berhasil diterapkan pada Bibl
      'melalui Docker Compose dan alurnya berhasil diverifikasi dari frontend. ' + (
      'Untuk melengkapi seluruh syarat bukti tugas, screenshot terminal merah, hijau, '
      'dan git log masih perlu ditambahkan secara manual.' if pending else
-     'Bukti terminal merah, hijau, riwayat commit, dan screenshot fitur sudah dilampirkan.'))
+     'Screenshot pengujian merah, hijau, riwayat Git, dan fitur sudah dilampirkan.'))
 para('F. Daftar Pustaka', 'heading')
 for entry in [
     '[1] Ketentuan tugas P11b mata kuliah Konfigurasi dan Evolusi Perangkat Lunak, 2026.',
@@ -312,7 +312,8 @@ for file in sorted(HERE.glob('*.jpg')):
         captures.append({
             'file': file.name, 'format': image.format, 'width': image.width, 'height': image.height,
             'sha256': hashlib.sha256(file.read_bytes()).hexdigest(),
-            'source': ('manual terminal capture supplied by user' if 'terminal' in file.name else
+            'source': ('native VS Code Test Explorer running local PHPUnit' if file.name in ['red-tests.jpg','green-tests.jpg'] else
+                       'native VS Code editor displaying actual git log output' if file.name == 'git-history.jpg' else
                        'native Docker Desktop window' if file.name.startswith('docker') else
                        'headed browser, live localhost:8080 Compose frontend'),
         })

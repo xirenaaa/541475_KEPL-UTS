@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-11-28T09:00:12.872346+00:00",
+  "createdAt": "2026-11-28T13:10:46.829163+00:00",
   "captures": [
     {
       "file": "docker-native.jpg",
@@ -40,11 +40,31 @@
       "height": 708,
       "sha256": "cd38763617414a6c03aa736b279a9680e0fdeb470f8e7633ca33b0309dd34714",
       "source": "headed browser, live localhost:8080 Compose frontend"
+    },
+    {
+      "file": "git-history.jpg",
+      "format": "JPEG",
+      "width": 1202,
+      "height": 801,
+      "sha256": "75e092499738ba82c061f44dc1610aee862c52f50661aa6e5ef14325fd5c113b",
+      "source": "native VS Code editor displaying actual git log output"
+    },
+    {
+      "file": "green-tests.jpg",
+      "format": "JPEG",
+      "width": 1536,
+      "height": 816,
+      "sha256": "fcfd184be5bb613927b21571b1a10dc0a1e25471ec0ddb8e840de87fc214999c",
+      "source": "native VS Code Test Explorer running local PHPUnit"
+    },
+    {
+      "file": "red-tests.jpg",
+      "format": "JPEG",
+      "width": 1536,
+      "height": 816,
+      "sha256": "afb997f7e6c401d6208bac3511ad424b0863104fe1858f9fab5799bbee97393a",
+      "source": "native VS Code Test Explorer running local PHPUnit"
     }
   ],
-  "pendingManualCaptures": [
-    "red-terminal.jpg",
-    "green-terminal.jpg",
-    "git-terminal.jpg"
-  ]
+  "pendingManualCaptures": []
 }

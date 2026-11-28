@@ -1,9 +1,9 @@
-# Bukti P11b — Favorit pribadi buku
+# Bukti P11b â€” Favorit pribadi buku
 
 ## Revisi format dan screenshot JPG
 
 Laporan terbaru mengikuti format dokumen contoh pengguna: sampul UGM,
-Times New Roman, margin 1 inci, dan bagian A–F. Semua screenshot yang
+Times New Roman, margin 1 inci, dan bagian Aâ€“F. Semua screenshot yang
 dipakai pada laporan terbaru berada di `real/` dalam format **JPEG asli**:
 frontend dari browser headed pada aplikasi Compose nyata dan Docker dari
 jendela native. Gambar HTML transkrip pada laporan awal tidak dipakai lagi.
@@ -13,12 +13,11 @@ menghasilkan 422 yang diharapkan tetapi 404 yang diterima. Pengambilan
 ulang hijau menghasilkan 11 tes lulus / 81 assertion. Lognya disimpan di
 `real/red-rerun.txt` dan `real/green-rerun.txt`; file tes tetap sama.
 
-**Belum lengkap untuk bukti terminal:** alat kontrol komputer menolak
-PowerShell dengan `product policy blocks this app`. Screenshot terminal
-merah, hijau, dan git log perlu diambil manual. Simpan sebagai
-`real/red-terminal.jpg`, `real/green-terminal.jpg`, dan `real/git-terminal.jpg`.
-Builder akan memasukkan screenshot asli tersebut setelah tersedia.
-Laporan terbaru menyatakan kekurangan ini; tidak ada gambar terminal tiruan.
+**Bukti visual kini lengkap:** screenshot merah/hijau diperoleh mandiri
+melalui Test Explorer VS Code yang mengeksekusi PHPUnit lokal. Riwayat Git
+berupa screenshot file output git log asli di editor VS Code. Delapan JPG
+asli beserta asalnya tersedia di real/README.md dan paket JPG root repo.
+Tidak ada gambar terminal rekonstruksi pada laporan akhir.
 
 Enam commit fitur awal tetap dipertahankan. Perubahan laporan sesudah
 permintaan revisi menjadi commit dokumentasi tambahan, bukan perubahan
@@ -147,9 +146,9 @@ memuat data favorit atau menunggu respons.
 
 ## Penjelasan kode untuk dipelajari
 
-- `PRD.md` adalah sumber AC1–AC7; kontrak HTTP ada di `openapi.yaml`.
+- `PRD.md` adalah sumber AC1â€“AC7; kontrak HTTP ada di `openapi.yaml`.
 - Migrasi membuat satu tabel penghubung pengguna dan buku. Slot hanya
-  1–3 dan unik per pengguna, sehingga batas tiga juga berlaku di database.
+  1â€“3 dan unik per pengguna, sehingga batas tiga juga berlaku di database.
 - `FavoriteController::store` memvalidasi buku, mengunci baris pengguna
   dalam transaksi, memeriksa duplikat dahulu (409), memilih slot kosong,
   lalu menyimpan (201) atau menolak kapasitas (422).

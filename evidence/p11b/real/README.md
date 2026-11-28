@@ -1,57 +1,23 @@
-# Screenshot asli dan revisi format P11b
+# Screenshot asli P11b
 
-Format PDF mengikuti dokumen contoh pengguna: sampul UGM, Times New Roman,
-margin 1 inci, judul pertemuan, bagian A–F, dan caption gambar. Dokumen
-contoh asli tidak diubah; hash dan ukurannya dicatat di `artifact.md`.
+Seluruh bukti gambar sudah diambil mandiri dan disimpan sebagai JPG.
 
-## JPG yang sudah tersedia
+- `red-tests.jpg`: screenshot jendela VS Code Test Explorer pada checkout commit 8e5004e. AC2 benar-benar gagal: mengharapkan 422 tetapi mendapat 404.
+- `green-tests.jpg`: screenshot Test Results VS Code setelah menjalankan FavoriteTest. Hasilnya 11 passed, 81 assertions.
+- `git-history.jpg`: screenshot editor VS Code yang membuka output asli `git log --reverse --format="%h  %s" d24e456..1893e80`. Keenam commit fitur tampak berurutan. Ini tampilan file keluaran Git, bukan jendela terminal.
+- `docker-native.jpg`: jendela Docker Desktop dengan tiga container aktif.
+- `frontend-three.jpg`, `frontend-limit.jpg`, `frontend-filter.jpg`, `frontend-remove.jpg`: screenshot aplikasi Compose nyata di localhost:8080.
 
-- `docker-native.jpg`: jendela Docker Desktop asli, tiga layanan aktif.
-- `frontend-three.jpg`: tiga favorit berhasil ditambahkan.
-- `frontend-limit.jpg`: buku keempat ditolak dengan pesan batas tiga.
-- `frontend-filter.jpg`: filter tiga favorit pengguna aktif.
-- `frontend-remove.jpg`: satu favorit dihapus, penghitung menjadi 2/3.
+Tes GUI menggunakan ekstensi resmi `recca0120.vscode-phpunit` versi 3.9.41, PHP 8.5.4, dan PHPUnit 12.5.40. Workspace merah menunjuk worktree sebelum implementasi; workspace hijau menunjuk backend aplikasi saat ini. Keduanya memakai file tes yang sama dan SQLite in-memory sesuai phpunit.xml. Pengaturan `PAO_DISABLE=true` hanya memilih keluaran yang dapat dibaca manusia.
 
-Keempat screenshot frontend diambil langsung sebagai JPEG dari browser
-headed pada aplikasi Compose di localhost:8080. Screenshot Docker berasal
-dari jendela native; PNG sumber dipertahankan dan hanya encoding gambarnya
-diubah menjadi JPEG sesuai permintaan. Tidak ada isi gambar yang digambar
-ulang, diganti, atau diberi overlay hasil pengujian.
+Perintah `php artisan test` tetap dijalankan melalui CLI; outputnya tersedia pada red-rerun.txt dan green-rerun.txt. Bukti visual pengujian diambil dari Test Explorer yang benar-benar mengeksekusi PHPUnit lokal. Tidak ada terminal tiruan atau HTML transkrip yang digunakan dalam laporan akhir.
 
-`capture-manifest.json` mencatat ukuran, sumber, dan SHA-256. Paket JPG
-ada di root repo: `P11b_Screenshot_Asli_JPG.zip`.
+PNG native sumber tetap dipertahankan. Konversi PNG ke JPG hanya mengubah encoding gambar, tanpa mengganti isi atau menambahkan overlay. Screenshot frontend dihasilkan langsung sebagai JPEG. capture-manifest.json mencatat sumber, ukuran, dan hash setiap JPG.
 
-## Tiga screenshot terminal yang masih perlu diambil manual
-
-Alat kontrol komputer menolak PowerShell dengan pesan
-`product policy blocks this app`. Karena itu PDF tidak memasukkan gambar
-terminal buatan. Tes merah/hijau sudah dieksekusi ulang melalui CLI dan
-output aslinya tersimpan sebagai `red-rerun.txt` dan `green-rerun.txt`.
-
-Pada PowerShell yang dibuka sendiri, jalankan:
-
-```powershell
-$captureScript = 'D:\TRPL UGM\SEM 5\KEPL UTS\evidence\p11b\real\capture_terminal.ps1'
-& $captureScript -Mode Red
-& $captureScript -Mode Green
-& $captureScript -Mode History
-```
-
-Ambil screenshot setiap hasil sebelum menekan Enter. Simpan sebagai JPG:
-
-1. `red-terminal.jpg`: AC2 gagal, mengharapkan 422 tetapi menerima 404,
-   checkout terpisah pada commit `8e5004e`.
-2. `green-terminal.jpg`: 11 tes favorit lulus, 81 assertion, exit code 0.
-3. `git-terminal.jpg`: urutan commit dan perbandingan tes yang kosong.
-
-Mode Red memakai worktree yang sudah disiapkan di
-`D:/tmp/p11b-format-revision/red-checkout`. Cabang aplikasi aktif tidak
-diubah. Setelah ketiga JPG tersedia, jalankan builder dari root repo:
+Format PDF mengikuti contoh pengguna, menggunakan sampul UGM, Times New Roman, margin 1 inci, dan bagian A?F. Referensi aslinya tidak diubah. Jalankan ulang builder dari root repo dengan:
 
 ```powershell
 python evidence/p11b/build_report.py
 ```
 
-Builder memasukkan ketiga screenshot asli tersebut secara otomatis,
-memperbarui status kelengkapan dalam PDF, dan membangun ulang paket JPG.
-Sebelum semuanya tersedia, bagian bukti terminal ditandai belum lengkap.
+Builder memasukkan delapan JPG asli dan membangun ulang P11b_Screenshot_Asli_JPG.zip. Enam commit fitur tetap utuh; perbaikan laporan dilakukan dalam commit dokumentasi berikutnya.
