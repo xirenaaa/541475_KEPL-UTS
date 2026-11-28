@@ -1,0 +1,27 @@
+<!doctype html><html lang="id"><meta charset="utf-8">
+<title>Tes hijau tanpa mengubah tes</title><style>
+body{margin:28px;font:15px Arial,sans-serif;color:#18212b;background:#f3f5f7}
+h1{font-size:24px;color:#166534;margin:0 0 10px}p{margin:8px 0}
+pre{background:white;border:1px solid #ccd4df;border-left:5px solid #166534;
+padding:16px;font:18px/1.35 Consolas,monospace;white-space:pre-line;overflow-wrap:anywhere}
+</style><h1>Tes hijau tanpa mengubah tes</h1>
+<p>Falah Auladi | 24/541475/SV/24912 | P11b | Output asli laptop, ditampilkan dari green.txt</p>
+<p><b>Perintah:</b> php artisan test --filter=FavoriteTest --colors=never</p><pre>
+   PASS  Tests\Feature\FavoriteTest
+  ✓ fourth different favorite is rejected with 422                                                               0.79s  
+  ✓ user can add three books and read saved favorites                                                            0.07s  
+  ✓ new user has an empty list                                                                                   0.05s  
+  ✓ duplicate is 409 even when list is full                                                                      0.05s  
+  ✓ duplicate is 409 when slots remain                                                                           0.06s  
+  ✓ all favorite endpoints require a token                                                                       0.06s  
+  ✓ user cannot read or remove another users favorites                                                           0.06s  
+  ✓ client cannot choose owner or slot                                                                           0.04s  
+  ✓ invalid book ids return validation errors                                                                    0.06s  
+  ✓ removing favorite frees capacity and is idempotent                                                           0.09s  
+  ✓ removing a nonexistent book returns 404                                                                      0.05s  
+
+  Tests:    11 passed (81 assertions)
+  Duration: 2.00s
+
+Exit code: 0
+</pre></html>

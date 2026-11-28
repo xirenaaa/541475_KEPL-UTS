@@ -1,4 +1,21 @@
 # Perpustakaan Digital - Digital Library Management System
+
+## P11b — Favorit pribadi buku
+
+Fitur kecil: simpan maksimal tiga buku favorit per akun, hapus favorit,
+dan filter favorit dari katalog. Buku keempat ditolak API dengan 422.
+Dokumen dan tes ditulis sebelum implementasi dalam enam commit sesuai
+[plan.md](plan.md).
+
+- [PRD](PRD.md), [ERD](erd.md), [kontrak API](openapi.yaml)
+- [Tes API](backend/tests/Feature/FavoriteTest.php) dan
+  [tes batasan database](backend/tests/Feature/FavoriteSchemaTest.php)
+- [Laporan PDF P11b](P11b_541475_Falah_Auladi.pdf)
+- [Bukti merah/hijau, screenshot fitur, dan cara reproduksi](evidence/p11b/README.md)
+
+Jalankan `docker compose up -d --build db backend frontend`, lalu buka
+http://localhost:8080. Akun seed: `admin@perpustakaan.com` / `password123`.
+
 ## Konfigurasi dan Evolusi Perangkat Lunak (KEPL) 2026
 
 **Tema Sistem:** Perpustakaan Digital (Digital Library Management System)  

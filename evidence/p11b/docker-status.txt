@@ -1,0 +1,11 @@
+NAME                    SERVICE    STATUS                        PORTS
+perpustakaan-backend    backend    Up 57 seconds (healthy)       0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+perpustakaan-db         db         Up About a minute (healthy)   0.0.0.0:3307->3306/tcp, [::]:3307->3306/tcp
+perpustakaan-frontend   frontend   Up 56 seconds                 0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+PASS AC1: tiga penambahan lewat tombol frontend menghasilkan 201 dan penghitung 3/3.
+PASS AC2/AC7: klik buku keempat ditolak 422; pesan terlihat, jumlah tetap 3, status buku tidak berubah.
+PASS AC1: setelah reload, tiga favorit tetap tersimpan dari API.
+PASS AC7: filter Hanya favorit saya menampilkan tepat tiga buku.
+PASS AC6: hapus favorit menghasilkan 204, penghitung dan filter berubah menjadi dua.
+PASS AC6: slot yang dibebaskan menerima buku keempat dengan 201.
+PASS: tidak ada JavaScript page error; frontend diuji pada http://localhost:8080.
