@@ -1,8 +1,31 @@
-node_modules/
-dist/
-.env
-.env.local
+# Version control
 .git
 .gitignore
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies & build output
+node_modules/
+dist/
+
+# Tests & QA files
+tests/
+__tests__/
+*.test.*
+*.spec.*
+coverage/
+
+# Docker & docs
 Dockerfile
 *.md
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

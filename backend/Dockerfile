@@ -1,6 +1,6 @@
 # backend/Dockerfile
-# Uses FrankenPHP as application server (Soal 7 bonus)
-FROM dunglas/frankenphp:1.4-php8.4-bookworm AS base
+# Hardened: pinned patch version, Alpine variant, non-root USER with COPY --chown
+FROM dunglas/frankenphp:1.14.2-php8.4-alpine AS base
 
 # Install PHP extensions required by Laravel
 RUN install-php-extensions \
@@ -11,39 +11,44 @@ RUN install-php-extensions \
     pcntl \
     zip
 
-# Ensure curl is available for Docker healthcheck
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+# Patch base OS packages and ensure curl is available for Docker healthcheck
+RUN apk upgrade --no-cache && apk add --no-cache curl
 
-# Install Composer
-COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
+# Install Composer (pinned patch version)
+COPY --from=composer:2.8.12 /usr/bin/composer /usr/bin/composer
+
+# Create dedicated non-root user and group
+RUN addgroup -g 10001 -S appuser && \
+    adduser -u 10001 -S -G appuser -h /app appuser
 
 WORKDIR /app
 
-# Copy composer files first for Docker layer caching (Soal 5a)
-COPY composer.json composer.lock ./
+# Copy composer files first for Docker layer caching
+COPY --chown=appuser:appuser composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
 
-# Copy application code
-COPY . .
+# Copy application code with non-root ownership
+COPY --chown=appuser:appuser . .
 
 # Generate optimized autoload and finish composer install
 RUN composer dump-autoload --optimize && \
-    composer run-script post-autoload-dump || true
+    (composer run-script post-autoload-dump || true)
 
-# Set permissions
-RUN chown -R www-data:www-data /app/storage /app/bootstrap/cache && \
-    chmod -R 775 /app/storage /app/bootstrap/cache
+# Create symlink to frankenphp binary for Octane and prepare writable runtime directories
+RUN ln -sf /usr/local/bin/frankenphp /app/frankenphp && \
+    mkdir -p /app/storage/framework/cache /app/storage/framework/sessions /app/storage/framework/views /app/storage/logs /app/bootstrap/cache /app/database /data/caddy /config/caddy && \
+    touch /app/database/database.sqlite && \
+    chown -R appuser:appuser /app /data/caddy /config/caddy && \
+    chmod -R 775 /app/storage /app/bootstrap/cache /app/database /data/caddy /config/caddy
 
-# Create symlink to frankenphp binary for Octane
-RUN ln -sf /usr/local/bin/frankenphp /app/frankenphp || true
+# No secrets in Dockerfile: APP_KEY, DB_PASSWORD etc. are injected via environment variables at runtime
+ENV XDG_CONFIG_HOME=/config \
+    XDG_DATA_HOME=/data
 
-# Create SQLite database directory (fallback, normally uses MySQL in Docker Compose)
-RUN mkdir -p /app/database && touch /app/database/database.sqlite
-
-# No secrets in Dockerfile (Soal 5d)
-# APP_KEY, DB_PASSWORD etc. are injected via environment variables at runtime
+# Run container as non-root user
+USER appuser
 
 EXPOSE 8000
 
-# Run with FrankenPHP (Soal 7)
+# Run with FrankenPHP on unprivileged port 8000
 CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=8000"]

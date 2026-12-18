@@ -1,0 +1,54 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies & build artifacts
+node_modules/
+**/node_modules/
+vendor/
+**/vendor/
+dist/
+**/dist/
+
+# Tests & QA files
+tests/
+**/tests/
+__tests__/
+**/__tests__/
+*.test.*
+*.spec.*
+phpunit.xml
+coverage/
+**/coverage/
+postman/
+*.postman_collection.json
+
+# Reports, screenshots, and local scripts
+*.pdf
+*.docx
+*.html
+*.md
+screenshots/
+ss-p11b/
+evidence/
+report_assets/
+report_spec.json
+build_laporan_*.js
+build_laporan_*.py
+capture_*.js
+take_*screenshots.js
+generate_*.js
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
