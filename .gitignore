@@ -24,6 +24,13 @@ report_spec.json
 P10_*.docx
 P10_*.pdf
 P11_*.pdf
+P12_*.pdf
+Tugas10_*.pdf
+541475_*.pdf
+ss-p11b/
+uat.md
+zap.yaml
+zap-*.html
 
 # AI Agent files
 CLAUDE.md
