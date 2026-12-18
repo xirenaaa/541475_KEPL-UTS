@@ -1,17 +1,40 @@
+# Version control
+.git
+.gitignore
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies & runtime caches
 vendor/
 node_modules/
-.env
-.env.backup
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
 bootstrap/cache/*
-.git
-.gitignore
+database/*.sqlite
+
+# Tests & QA files
+tests/
+*.test.*
+*.spec.*
+phpunit.xml
+coverage/
+Perpustakaan-API.postman_collection.json
+
+# Docker & docs
 docker-compose.yml
 Dockerfile
 *.md
-tests/
-phpunit.xml
 .editorconfig
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

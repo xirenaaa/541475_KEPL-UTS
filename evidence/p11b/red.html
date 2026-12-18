@@ -1,0 +1,187 @@
+<!doctype html><html lang="id"><meta charset="utf-8">
+<title>Tes merah sebelum implementasi API</title><style>
+body{margin:28px;font:15px Arial,sans-serif;color:#18212b;background:#f3f5f7}
+h1{font-size:24px;color:#b42318;margin:0 0 10px}p{margin:8px 0}
+pre{background:white;border:1px solid #ccd4df;border-left:5px solid #b42318;
+padding:16px;font:18px/1.35 Consolas,monospace;white-space:pre-line;overflow-wrap:anywhere}
+</style><h1>Tes merah sebelum implementasi API</h1>
+<p>Falah Auladi | 24/541475/SV/24912 | P11b | Output asli laptop, ditampilkan dari red.txt</p>
+<p><b>Perintah:</b> php artisan test --filter=FavoriteTest --colors=never (commit 8e5004e)</p><pre>
+   FAIL  Tests\Feature\FavoriteTest
+  ⨯ fourth different favorite is rejected with 422                                                               0.78s  
+  ⨯ user can add three books and read saved favorites                                                            0.02s  
+  ⨯ new user has an empty list                                                                                   0.02s  
+  ⨯ duplicate is 409 even when list is full                                                                      0.02s  
+  ⨯ duplicate is 409 when slots remain                                                                           0.03s  
+  ⨯ all favorite endpoints require a token                                                                       0.02s  
+  ⨯ user cannot read or remove another users favorites                                                           0.03s  
+  ⨯ client cannot choose owner or slot                                                                           0.03s  
+  ⨯ invalid book ids return validation errors                                                                    0.02s  
+  ⨯ removing favorite frees capacity and is idempotent                                                           0.02s  
+  ✓ removing a nonexistent book returns 404                                                                      0.02s  
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FavoriteTest &gt; fourth different favorite is rejected with 422                                  
+  Expected response status code [422] but received 404.
+Failed asserting that 404 is identical to 422.
+
+  at tests\Feature\FavoriteTest.php:45
+     41▕         $this-&gt;fillFavorites($user);
+     42▕         $fourth = Book::factory()-&gt;create();
+     43▕ 
+     44▕         $this-&gt;postJson(&#x27;/api/favorites&#x27;, [&#x27;book_id&#x27; =&gt; $fourth-&gt;id])
+  ➜  45▕             -&gt;assertStatus(422)
+     46▕             -&gt;assertJsonPath(&#x27;message&#x27;, &#x27;Maksimal 3 buku favorit per pengguna.&#x27;)
+     47▕             -&gt;assertJsonValidationErrors(&#x27;book_id&#x27;);
+     48▕ 
+     49▕         $this-&gt;assertDatabaseCount(&#x27;favorites&#x27;, 3);
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FavoriteTest &gt; user can add three books and read saved favorites                               
+  Expected response status code [201] but received 404.
+Failed asserting that 404 is identical to 201.
+
+  at tests\Feature\FavoriteTest.php:60
+     56▕         $user = $this-&gt;login();
+     57▕         $books = Book::factory()-&gt;count(3)-&gt;create();
+     58▕         foreach ($books as $book) {
+     59▕             $this-&gt;postJson(&#x27;/api/favorites&#x27;, [&#x27;book_id&#x27; =&gt; $book-&gt;id])
+  ➜  60▕                 -&gt;assertCreated()
+     61▕                 -&gt;assertJsonPath(&#x27;message&#x27;, &#x27;Buku ditambahkan ke favorit.&#x27;)
+     62▕                 -&gt;assertJsonPath(&#x27;data.id&#x27;, $book-&gt;id);
+     63▕             $this-&gt;assertDatabaseHas(&#x27;favorites&#x27;, [&#x27;user_id&#x27; =&gt; $user-&gt;id, &#x27;book_id&#x27; =&gt; $book-&gt;id]);
+     64▕         }
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FavoriteTest &gt; new user has an empty list                                                      
+  Expected response status code [200] but received 404.
+Failed asserting that 404 is identical to 200.
+
+  at tests\Feature\FavoriteTest.php:75
+     71▕ 
+     72▕     public function test_new_user_has_an_empty_list(): void
+     73▕     {
+     74▕         $this-&gt;login();
+  ➜  75▕         $this-&gt;getJson(&#x27;/api/favorites&#x27;)-&gt;assertOk()-&gt;assertExactJson([&#x27;data&#x27; =&gt; []]);
+     76▕     }
+     77▕ 
+     78▕     // AC3: duplicate response takes precedence over a full list.
+     79▕     public function test_duplicate_is_409_even_when_list_is_full(): void
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FavoriteTest &gt; duplicate is 409 even when list is full                                         
+  Expected response status code [409] but received 404.
+Failed asserting that 404 is identical to 409.
+
+  at tests\Feature\FavoriteTest.php:84
+     80▕     {
+     81▕         $user = $this-&gt;login();
+     82▕         $books = $this-&gt;fillFavorites($user);
+     83▕         $this-&gt;postJson(&#x27;/api/favorites&#x27;, [&#x27;book_id&#x27; =&gt; $books[0]-&gt;id])
+  ➜  84▕             -&gt;assertStatus(409)-&gt;assertExactJson([&#x27;message&#x27; =&gt; &#x27;Buku sudah ada di favorit.&#x27;]);
+     85▕         $this-&gt;assertDatabaseCount(&#x27;favorites&#x27;, 3);
+     86▕     }
+     87▕ 
+     88▕     public function test_duplicate_is_409_when_slots_remain(): void
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FavoriteTest &gt; duplicate is 409 when slots remain                                              
+  Expected response status code [201] but received 404.
+Failed asserting that 404 is identical to 201.
+
+  at tests\Feature\FavoriteTest.php:92
+     88▕     public function test_duplicate_is_409_when_slots_remain(): void
+     89▕     {
+     90▕         $this-&gt;login();
+     91▕         $book = Book::factory()-&gt;create();
+  ➜  92▕         $this-&gt;postJson(&#x27;/api/favorites&#x27;, [&#x27;book_id&#x27; =&gt; $book-&gt;id])-&gt;assertCreated();
+     93▕         $this-&gt;postJson(&#x27;/api/favorites&#x27;, [&#x27;book_id&#x27; =&gt; $book-&gt;id])
+     94▕             -&gt;assertStatus(409)-&gt;assertJsonPath(&#x27;message&#x27;, &#x27;Buku sudah ada di favorit.&#x27;);
+     95▕         $this-&gt;assertDatabaseCount(&#x27;favorites&#x27;, 1);
+     96▕     }
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FavoriteTest &gt; all favorite endpoints require a token                                          
+  Expected response status code [401] but received 404.
+Failed asserting that 404 is identical to 401.
+
+  at tests\Feature\FavoriteTest.php:102
+     98▕     // AC4: all endpoints require authentication, not only the list.
+     99▕     public function test_all_favorite_endpoints_require_a_token(): void
+    100▕     {
+    101▕         $book = Book::factory()-&gt;create();
+  ➜ 102▕         $this-&gt;getJson(&#x27;/api/favorites&#x27;)-&gt;assertUnauthorized();
+    103▕         $this-&gt;postJson(&#x27;/api/favorites&#x27;, [&#x27;book_id&#x27; =&gt; $book-&gt;id])-&gt;assertUnauthorized();
+    104▕         $this-&gt;deleteJson(&#x27;/api/favorites/&#x27;.$book-&gt;id)-&gt;assertUnauthorized();
+    105▕     }
+    106▕
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FavoriteTest &gt; user cannot read or remove another users favorites                              
+  Expected response status code [200] but received 404.
+Failed asserting that 404 is identical to 200.
+
+  at tests\Feature\FavoriteTest.php:112
+    108▕     {
+    109▕         $owner = User::factory()-&gt;create();
+    110▕         $books = $this-&gt;fillFavorites($owner);
+    111▕         $this-&gt;login();
+  ➜ 112▕         $this-&gt;getJson(&#x27;/api/favorites&#x27;)-&gt;assertOk()-&gt;assertExactJson([&#x27;data&#x27; =&gt; []]);
+    113▕         $this-&gt;deleteJson(&#x27;/api/favorites/&#x27;.$books[0]-&gt;id)-&gt;assertNoContent();
+    114▕         $this-&gt;assertDatabaseCount(&#x27;favorites&#x27;, 3);
+    115▕         $this-&gt;assertDatabaseHas(&#x27;favorites&#x27;, [&#x27;user_id&#x27; =&gt; $owner-&gt;id, &#x27;book_id&#x27; =&gt; $books[0]-&gt;id]);
+    116▕         // Another user&#x27;s full list must not consume the current user&#x27;s quota.
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FavoriteTest &gt; client cannot choose owner or slot                                              
+  Expected response status code [201] but received 404.
+Failed asserting that 404 is identical to 201.
+
+  at tests\Feature\FavoriteTest.php:127
+    123▕         $other = User::factory()-&gt;create();
+    124▕         $book = Book::factory()-&gt;create();
+    125▕         $this-&gt;postJson(&#x27;/api/favorites&#x27;, [
+    126▕             &#x27;book_id&#x27; =&gt; $book-&gt;id, &#x27;user_id&#x27; =&gt; $other-&gt;id, &#x27;slot&#x27; =&gt; &#x27;4&#x27;,
+  ➜ 127▕         ])-&gt;assertCreated();
+    128▕         $this-&gt;assertDatabaseHas(&#x27;favorites&#x27;, [&#x27;user_id&#x27; =&gt; $user-&gt;id, &#x27;book_id&#x27; =&gt; $book-&gt;id, &#x27;slot&#x27; =&gt; &#x27;1&#x27;]);
+    129▕         $this-&gt;assertDatabaseMissing(&#x27;favorites&#x27;, [&#x27;user_id&#x27; =&gt; $other-&gt;id]);
+    130▕     }
+    131▕
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FavoriteTest &gt; invalid book ids return validation errors                                       
+  Expected response status code [422] but received 404.
+Failed asserting that 404 is identical to 422.
+
+  at tests\Feature\FavoriteTest.php:138
+    134▕     {
+    135▕         $this-&gt;login();
+    136▕         foreach ([[], [&#x27;book_id&#x27; =&gt; &#x27;abc&#x27;], [&#x27;book_id&#x27; =&gt; 1.5], [&#x27;book_id&#x27; =&gt; -1], [&#x27;book_id&#x27; =&gt; 999999]] as $body) {
+    137▕             $this-&gt;postJson(&#x27;/api/favorites&#x27;, $body)
+  ➜ 138▕                 -&gt;assertUnprocessable()-&gt;assertJsonValidationErrors(&#x27;book_id&#x27;);
+    139▕         }
+    140▕         $this-&gt;assertDatabaseCount(&#x27;favorites&#x27;, 0);
+    141▕     }
+    142▕
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FavoriteTest &gt; removing favorite frees capacity and is idempotent                              
+  Expected response status code [204] but received 404.
+Failed asserting that 404 is identical to 204.
+
+  at tests\Feature\FavoriteTest.php:149
+    145▕     {
+    146▕         $user = $this-&gt;login();
+    147▕         $books = $this-&gt;fillFavorites($user);
+    148▕         $replacement = Book::factory()-&gt;create();
+  ➜ 149▕         $this-&gt;deleteJson(&#x27;/api/favorites/&#x27;.$books[0]-&gt;id)-&gt;assertNoContent();
+    150▕         $this-&gt;deleteJson(&#x27;/api/favorites/&#x27;.$books[0]-&gt;id)-&gt;assertNoContent();
+    151▕         $this-&gt;assertDatabaseCount(&#x27;favorites&#x27;, 2);
+    152▕         $this-&gt;assertDatabaseHas(&#x27;books&#x27;, [&#x27;id&#x27; =&gt; $books[0]-&gt;id]);
+    153▕         $this-&gt;postJson(&#x27;/api/favorites&#x27;, [&#x27;book_id&#x27; =&gt; $replacement-&gt;id])-&gt;assertCreated();
+
+
+  Tests:    10 failed, 1 passed (11 assertions)
+  Duration: 1.66s
+
+Exit code: 1
+</pre></html>

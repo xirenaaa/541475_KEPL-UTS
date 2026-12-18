@@ -1,0 +1,20 @@
+<!doctype html><html lang="id"><meta charset="utf-8">
+<title>Docker Compose dan pengujian frontend</title><style>
+body{margin:28px;font:15px Arial,sans-serif;color:#18212b;background:#f3f5f7}
+h1{font-size:24px;color:#174a80;margin:0 0 10px}p{margin:8px 0}
+pre{background:white;border:1px solid #ccd4df;border-left:5px solid #174a80;
+padding:16px;font:18px/1.35 Consolas,monospace;white-space:pre-line;overflow-wrap:anywhere}
+</style><h1>Docker Compose dan pengujian frontend</h1>
+<p>Falah Auladi | 24/541475/SV/24912 | P11b | Output asli laptop, ditampilkan dari docker-status.txt</p>
+<p><b>Perintah:</b> docker compose ps; node evidence/p11b/verify_frontend.cjs</p><pre>NAME                    SERVICE    STATUS                        PORTS
+perpustakaan-backend    backend    Up 57 seconds (healthy)       0.0.0.0:8000-&gt;8000/tcp, [::]:8000-&gt;8000/tcp
+perpustakaan-db         db         Up About a minute (healthy)   0.0.0.0:3307-&gt;3306/tcp, [::]:3307-&gt;3306/tcp
+perpustakaan-frontend   frontend   Up 56 seconds                 0.0.0.0:8080-&gt;80/tcp, [::]:8080-&gt;80/tcp
+PASS AC1: tiga penambahan lewat tombol frontend menghasilkan 201 dan penghitung 3/3.
+PASS AC2/AC7: klik buku keempat ditolak 422; pesan terlihat, jumlah tetap 3, status buku tidak berubah.
+PASS AC1: setelah reload, tiga favorit tetap tersimpan dari API.
+PASS AC7: filter Hanya favorit saya menampilkan tepat tiga buku.
+PASS AC6: hapus favorit menghasilkan 204, penghitung dan filter berubah menjadi dua.
+PASS AC6: slot yang dibebaskan menerima buku keempat dengan 201.
+PASS: tidak ada JavaScript page error; frontend diuji pada http://localhost:8080.
+</pre></html>

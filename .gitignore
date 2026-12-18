@@ -1,5 +1,11 @@
 # Environment files (credentials must not be committed)
 .env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+*.pem
+*.key
 
 # Laporan & Screenshots (disimpan lokal untuk submit Google Classroom, tidak diunggah ke git)
 LAPORAN_UTS_KEPL.*
@@ -8,11 +14,23 @@ take_screenshots.js
 generate_screenshots.js
 build_laporan_p10.py
 build_laporan_p10_humanized.py
+build_laporan_p11_pdf.js
+build_laporan_p12_pdf.js
+capture_*.js
+take_all_screenshots.js
 screenshots/
 report_assets/
 report_spec.json
 P10_*.docx
 P10_*.pdf
+P11_*.pdf
+P12_*.pdf
+Tugas10_*.pdf
+541475_*.pdf
+ss-p11b/
+uat.md
+zap.yaml
+zap-*.html
 
 # AI Agent files
 CLAUDE.md

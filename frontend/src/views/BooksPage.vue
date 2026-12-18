@@ -283,6 +283,23 @@
           </div>
         </div>
 
+        <div class="favorites-toolbar" aria-label="Favorit pribadi">
+          <div>
+            <strong>Favorit saya: {{ favorites.length }}/3</strong>
+            <p>Maksimal 3 buku favorit per pengguna. Tersimpan di akun Anda.</p>
+          </div>
+          <label class="favorites-filter">
+            <input v-model="onlyFavorites" type="checkbox" :disabled="!favoritesReady" />
+            Hanya favorit saya
+          </label>
+          <button v-if="!favoritesReady" class="btn-secondary-pill" :disabled="favoritesLoading" @click="fetchFavorites">
+            {{ favoritesLoading ? 'Memuat favorit...' : 'Coba muat favorit lagi' }}
+          </button>
+        </div>
+        <p v-if="favoriteFeedback" class="favorite-feedback" :class="favoriteFeedback.type" role="status" aria-live="polite">
+          {{ favoriteFeedback.message }}
+        </p>
+
         <!-- Loading State -->
         <div v-if="loading" class="state-container">
           <div class="clean-spinner"></div>
@@ -298,7 +315,7 @@
             </svg>
           </div>
           <p class="empty-title">Belum ada buku yang ditemukan</p>
-          <p class="empty-desc">Klik tombol "Tambah Buku" untuk mendaftarkan pustaka baru ke dalam sistem.</p>
+          <p class="empty-desc">{{ onlyFavorites ? 'Favoritkan buku dari katalog untuk mengisi daftar ini.' : 'Klik tombol "Tambah Buku" untuk mendaftarkan pustaka baru ke dalam sistem.' }}</p>
         </div>
 
         <!-- Clean Table -->
@@ -312,7 +329,7 @@
                 <th>ISBN</th>
                 <th>PENERBIT</th>
                 <th>TAHUN</th>
-                <th style="text-align: right; width: 150px;">AKSI</th>
+                <th style="text-align: right; width: 290px;">AKSI</th>
               </tr>
             </thead>
             <tbody>
@@ -334,6 +351,16 @@
                 </td>
                 <td class="col-actions">
                   <div class="btn-group-row">
+                    <button
+                      class="btn-action favorite"
+                      :class="{ selected: isFavorite(book.id) }"
+                      :aria-pressed="isFavorite(book.id)"
+                      :aria-label="`${isFavorite(book.id) ? 'Hapus favorit' : 'Favoritkan'}: ${book.title}`"
+                      :disabled="!favoritesReady || favoriteBusy"
+                      @click="toggleFavorite(book)"
+                    >
+                      {{ pendingFavoriteId === book.id ? 'Memproses...' : (isFavorite(book.id) ? 'Hapus favorit' : 'Favoritkan') }}
+                    </button>
                     <button class="btn-action edit" @click="openEditModal(book)" title="Edit data">
                       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -505,6 +532,13 @@ export default {
   data() {
     return {
       books: [],
+      favorites: [],
+      onlyFavorites: false,
+      favoritesReady: false,
+      favoritesLoading: false,
+      favoriteBusy: false,
+      pendingFavoriteId: null,
+      favoriteFeedback: null,
       loading: true,
       searchQuery: '',
       showModal: false,
@@ -554,9 +588,10 @@ export default {
       return this.books[0]?.isbn || '978-0-13-235088-4'
     },
     filteredBooks() {
-      if (!this.searchQuery) return this.books
+      const books = this.onlyFavorites ? this.books.filter(b => this.isFavorite(b.id)) : this.books
+      if (!this.searchQuery) return books
       const q = this.searchQuery.toLowerCase()
-      return this.books.filter(
+      return books.filter(
         b =>
           b.title?.toLowerCase().includes(q) ||
           b.author?.toLowerCase().includes(q) ||
@@ -566,8 +601,47 @@ export default {
   },
   mounted() {
     this.fetchBooks()
+    this.fetchFavorites()
   },
   methods: {
+    isFavorite(bookId) {
+      return this.favorites.some(book => book.id === bookId)
+    },
+    async fetchFavorites() {
+      this.favoritesLoading = true
+      this.favoritesReady = false
+      try {
+        const response = await api.get('/favorites')
+        this.favorites = response.data.data
+        this.favoritesReady = true
+      } catch {
+        this.favoriteFeedback = { type: 'error', message: 'Gagal memuat favorit. Coba muat kembali.' }
+      } finally {
+        this.favoritesLoading = false
+      }
+    },
+    async toggleFavorite(book) {
+      if (!this.favoritesReady || this.favoriteBusy) return
+      this.favoriteBusy = true
+      this.pendingFavoriteId = book.id
+      this.favoriteFeedback = null
+      try {
+        if (this.isFavorite(book.id)) {
+          await api.delete(`/favorites/${book.id}`)
+          this.favorites = this.favorites.filter(favorite => favorite.id !== book.id)
+          this.favoriteFeedback = { type: 'success', message: 'Buku dihapus dari favorit.' }
+        } else {
+          const response = await api.post('/favorites', { book_id: book.id })
+          this.favorites.push(response.data.data)
+          this.favoriteFeedback = { type: 'success', message: response.data.message }
+        }
+      } catch (err) {
+        this.favoriteFeedback = { type: 'error', message: err.response?.data?.message || 'Gagal mengubah favorit. Coba lagi.' }
+      } finally {
+        this.favoriteBusy = false
+        this.pendingFavoriteId = null
+      }
+    },
     async fetchBooks() {
       this.loading = true
       try {
@@ -652,6 +726,7 @@ export default {
         this.showNotification('Buku telah dihapus dari sistem.', 'success')
         this.showDeleteConfirm = false
         await this.fetchBooks()
+        await this.fetchFavorites()
       } catch {
         this.showNotification('Gagal menghapus data buku.', 'error')
       } finally {
@@ -679,6 +754,28 @@ export default {
 </script>
 
 <style scoped>
+.favorites-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  border: 1px solid #e4ddc9;
+  border-radius: 18px;
+  background: #fff5d6;
+}
+.favorites-toolbar p { margin: 6px 0 0; font-size: 13px; color: #57534e; }
+.favorites-filter { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.favorites-filter input { accent-color: #18181b; width: 17px; height: 17px; }
+.favorite-feedback { padding: 12px 18px; border-radius: 12px; font-size: 14px; }
+.favorite-feedback.error { color: #991b1b; background: #fef2f2; }
+.favorite-feedback.success { color: #166534; background: #f0fdf4; }
+.btn-action.favorite { white-space: nowrap; border: 1px solid #d6c794; background: #fff5d6; color: #514012; }
+.btn-action.favorite.selected { background: #18181b; color: #fff; border-color: #18181b; }
+.btn-action.favorite:disabled { opacity: 0.5; cursor: wait; }
+
 .dashboard-page {
   min-height: 100vh;
   padding: 24px 36px 60px 36px;

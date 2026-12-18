@@ -1,0 +1,178 @@
+openapi: 3.0.3
+info:
+  title: Bibliotech Personal Favorites API
+  version: 1.0.0
+  description: Favorit pribadi, maksimal tiga buku berbeda per pengguna terautentikasi.
+servers:
+  - url: http://localhost:8080/api
+  - url: http://localhost:8000/api
+security:
+  - bearerAuth: []
+paths:
+  /favorites:
+    get:
+      operationId: listFavorites
+      summary: Daftar buku favorit pengguna aktif, urut ID buku menaik
+      responses:
+        '200':
+          description: Daftar pribadi; kosong menghasilkan data array kosong
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    maxItems: 3
+                    items:
+                      $ref: '#/components/schemas/Book'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+    post:
+      operationId: addFavorite
+      summary: Tambahkan buku ke slot kosong milik pengguna aktif
+      description: Duplikat diperiksa sebelum batas tiga. user_id dan slot ditentukan server.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [book_id]
+              properties:
+                book_id:
+                  type: integer
+                  format: int64
+                  minimum: 1
+      responses:
+        '201':
+          description: Favorit tersimpan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, data]
+                properties:
+                  message:
+                    type: string
+                    enum: [Buku ditambahkan ke favorit.]
+                  data:
+                    $ref: '#/components/schemas/Book'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '409':
+          description: Buku sudah difavoritkan, termasuk ketika daftar penuh
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: Buku sudah ada di favorit.
+        '422':
+          description: book_id invalid/tidak ada, atau sudah memiliki tiga favorit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              examples:
+                limit:
+                  value:
+                    message: Maksimal 3 buku favorit per pengguna.
+                    errors:
+                      book_id: [Maksimal 3 buku favorit per pengguna.]
+                invalidBook:
+                  value:
+                    message: The selected book id is invalid.
+                    errors:
+                      book_id: [The selected book id is invalid.]
+  /favorites/{book}:
+    delete:
+      operationId: removeFavorite
+      summary: Hapus favorit pengguna aktif; tidak menghapus buku
+      description: Idempoten untuk buku yang masih ada. Favorit pengguna lain tidak diubah.
+      parameters:
+        - name: book
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '204':
+          description: Favorit sudah tidak ada, tanpa response body
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          description: Buku tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum token
+  responses:
+    Unauthenticated:
+      description: Token tidak ada atau tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
+          example:
+            message: Unauthenticated.
+  schemas:
+    Message:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          required: [book_id]
+          properties:
+            book_id:
+              type: array
+              items:
+                type: string
+    Book:
+      type: object
+      required: [id, title, author, isbn, publisher, year, description, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        author:
+          type: string
+        isbn:
+          type: string
+        publisher:
+          type: string
+          nullable: true
+        year:
+          type: integer
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true

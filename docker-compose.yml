@@ -1,7 +1,7 @@
 services:
-  # Database service (MariaDB/MySQL)
+  # Database service (MariaDB) - internal only, no host port exposed
   db:
-    image: mariadb:10.11
+    image: mariadb:10.11.11
     container_name: perpustakaan-db
     restart: unless-stopped
     environment:
@@ -9,8 +9,6 @@ services:
       MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_USER: ${DB_USERNAME}
       MYSQL_PASSWORD: ${DB_PASSWORD}
-    ports:
-      - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
     networks:
@@ -26,7 +24,7 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # Backend Laravel service (FrankenPHP)
+  # Backend Laravel service (FrankenPHP) - internal only, accessed via frontend Nginx proxy (/api)
   backend:
     build:
       context: ./backend
@@ -38,7 +36,7 @@ services:
       APP_ENV: production
       APP_KEY: ${APP_KEY}
       APP_DEBUG: "false"
-      APP_URL: http://localhost:8000
+      APP_URL: http://localhost:8080
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_PORT: 3306
@@ -49,10 +47,8 @@ services:
       SESSION_DOMAIN: localhost
       FRONTEND_URL: http://localhost:8080
       LOG_CHANNEL: stderr
-      LOG_LEVEL: debug
+      LOG_LEVEL: warning
       CACHE_STORE: database
-    ports:
-      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -74,7 +70,7 @@ services:
              php artisan db:seed --force &&
              php artisan octane:frankenphp --host=0.0.0.0 --port=8000"
 
-  # Frontend Vue.js service (Nginx)
+  # Frontend Vue.js service (Nginx non-root on port 8080) - single public entry point
   frontend:
     build:
       context: ./frontend
@@ -84,7 +80,8 @@ services:
     container_name: perpustakaan-frontend
     restart: unless-stopped
     ports:
-      - "8080:80"
+      # Kept: primary web entry point for users (SPA + /api reverse proxy)
+      - "8080:8080"
     depends_on:
       - backend
     networks:
@@ -95,13 +92,11 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # Prometheus Monitoring Service (Soal 1)
+  # Prometheus Monitoring Service - internal only, queried by Grafana over perpustakaan-net
   prometheus:
     image: prom/prometheus:v2.54.1
     container_name: perpustakaan-prometheus
     restart: unless-stopped
-    ports:
-      - "9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./alerts.yml:/etc/prometheus/alerts.yml:ro
@@ -111,7 +106,6 @@ services:
       - "--storage.tsdb.path=/prometheus"
       - "--web.console.libraries=/usr/share/prometheus/console_libraries"
       - "--web.console.templates=/usr/share/prometheus/consoles"
-      - "--web.enable-lifecycle"
     networks:
       - perpustakaan-net
     logging:
@@ -120,19 +114,19 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # Grafana Visualization Service (Soal 1 & 6)
+  # Grafana Visualization Service - bound to loopback only with mandatory authentication
   grafana:
     image: grafana/grafana:11.2.0
     container_name: perpustakaan-grafana
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      # Kept (localhost only): monitoring dashboard for operator, protected by login
+      - "127.0.0.1:3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=Perpustakaan2026!Secure
+      - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
       - GF_USERS_ALLOW_SIGN_UP=false
-      - GF_AUTH_ANONYMOUS_ENABLED=true
-      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_ANONYMOUS_ENABLED=false
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
@@ -146,13 +140,11 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # cAdvisor Container Metrics Service (Soal 1)
+  # cAdvisor Container Metrics Service - internal only, scraped by Prometheus
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
     container_name: perpustakaan-cadvisor
     restart: unless-stopped
-    ports:
-      - "8085:8080"
     command:
       - "--containerd=/run/containerd/containerd.sock"
       - "--containerd-namespace=moby"
@@ -172,13 +164,11 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # Node Exporter Host Metrics Service (Soal 1)
+  # Node Exporter Host Metrics Service - internal only, scraped by Prometheus
   node-exporter:
     image: prom/node-exporter:v1.8.2
     container_name: perpustakaan-node-exporter
     restart: unless-stopped
-    ports:
-      - "9100:9100"
     networks:
       - perpustakaan-net
     logging:

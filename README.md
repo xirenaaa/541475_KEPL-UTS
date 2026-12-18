@@ -1,4 +1,26 @@
 # Perpustakaan Digital - Digital Library Management System
+
+## P11b â€” Favorit pribadi buku
+
+Fitur kecil: simpan maksimal tiga buku favorit per akun, hapus favorit,
+dan filter favorit dari katalog. Buku keempat ditolak API dengan 422.
+Dokumen dan tes ditulis sebelum implementasi dalam enam commit sesuai
+[plan.md](plan.md).
+
+- [PRD](PRD.md), [ERD](erd.md), [kontrak API](openapi.yaml)
+- [Tes API](backend/tests/Feature/FavoriteTest.php) dan
+  [tes batasan database](backend/tests/Feature/FavoriteSchemaTest.php)
+- [Laporan PDF P11b](P11b_541475_Falah_Auladi.pdf)
+- [Paket screenshot asli JPG](P11b_Screenshot_Asli_JPG.zip)
+- [Bukti merah/hijau, screenshot fitur, dan cara reproduksi](evidence/p11b/README.md)
+
+Revisi laporan mengikuti format contoh pengguna dan memakai delapan JPG asli:
+Test Explorer merah/hijau, output riwayat Git di VS Code, Docker Desktop,
+dan frontend. Lihat [asal bukti dan reproduksi](evidence/p11b/real/README.md).
+
+Jalankan `docker compose up -d --build db backend frontend`, lalu buka
+http://localhost:8080. Akun seed: `admin@perpustakaan.com` / `password123`.
+
 ## Konfigurasi dan Evolusi Perangkat Lunak (KEPL) 2026
 
 **Tema Sistem:** Perpustakaan Digital (Digital Library Management System)  
@@ -30,23 +52,23 @@ Sistem ini dibangun untuk memenuhi seluruh kriteria Ujian Tengah Semester mata k
 
 ```
 [ Browser Klien (Vue.js 3 SPA) ]
-       │
-       │ HTTP Request (JSON) + Header Bearer Token
-       ▼
+       â”‚
+       â”‚ HTTP Request (JSON) + Header Bearer Token
+       â–¼
 [ Nginx Reverse Proxy (Container: perpustakaan-frontend, Port 80/8080) ]
-       │
-       │ Proxy Pass: http://backend:8000/api/ (Docker Network: perpustakaan-net)
-       ▼
+       â”‚
+       â”‚ Proxy Pass: http://backend:8000/api/ (Docker Network: perpustakaan-net)
+       â–¼
 [ FrankenPHP & Laravel 11/12 (Container: perpustakaan-backend, Port 8000) ]
-       │
-       │ 1. Sanctum Middleware: auth:sanctum memvalidasi token
-       │ 2. BookController: Validasi data request (422 jika gagal)
-       │ 3. Eloquent ORM: Query SQL (CRUD)
-       ▼
+       â”‚
+       â”‚ 1. Sanctum Middleware: auth:sanctum memvalidasi token
+       â”‚ 2. BookController: Validasi data request (422 jika gagal)
+       â”‚ 3. Eloquent ORM: Query SQL (CRUD)
+       â–¼
 [ MySQL 8.0 (Container: perpustakaan-db, Port 3306/3307) ]
-       │
-       │ Menyimpan data fisik secara persisten
-       ▼
+       â”‚
+       â”‚ Menyimpan data fisik secara persisten
+       â–¼
 [ Docker Named Volume: perpustakaan-db-data ]
 ```
 
@@ -102,23 +124,23 @@ $ php artisan test
 PHPUnit 12.5.40 by Sebastian Bergmann and contributors.
 
 Auth (Tests\Feature\Auth)
- ✔ User can login and receive token
- ✔ Unauthenticated user cannot access books
- ✔ Login fails with wrong credentials
+ âœ” User can login and receive token
+ âœ” Unauthenticated user cannot access books
+ âœ” Login fails with wrong credentials
 
 Book (Tests\Feature\Book)
- ✔ Authenticated user can create book
- ✔ Create book validation fails
- ✔ Authenticated user can list books
- ✔ Authenticated user can view book
- ✔ Authenticated user can update book
- ✔ Authenticated user can delete book
+ âœ” Authenticated user can create book
+ âœ” Create book validation fails
+ âœ” Authenticated user can list books
+ âœ” Authenticated user can view book
+ âœ” Authenticated user can update book
+ âœ” Authenticated user can delete book
 
 Example (Tests\Feature\Example)
- ✔ The application returns a successful response
+ âœ” The application returns a successful response
 
 Example (Tests\Unit\Example)
- ✔ That true is true
+ âœ” That true is true
 
 OK (11 tests, 27 assertions)
 ```
@@ -160,9 +182,9 @@ OK (11 tests, 27 assertions)
 ```bash
 $ docker compose ps
 NAME                    IMAGE              COMMAND                  SERVICE    STATUS                    PORTS
-perpustakaan-backend    kepluts-backend    "docker-php-entrypoi…"   backend    Up 44 seconds (healthy)   0.0.0.0:8000->8000/tcp
-perpustakaan-db         mysql:8.0          "docker-entrypoint.s…"   db         Up 54 seconds (healthy)   0.0.0.0:3307->3306/tcp
-perpustakaan-frontend   kepluts-frontend   "/docker-entrypoint.…"   frontend   Up 44 seconds             0.0.0.0:8080->80/tcp
+perpustakaan-backend    kepluts-backend    "docker-php-entrypoiâ€¦"   backend    Up 44 seconds (healthy)   0.0.0.0:8000->8000/tcp
+perpustakaan-db         mysql:8.0          "docker-entrypoint.sâ€¦"   db         Up 54 seconds (healthy)   0.0.0.0:3307->3306/tcp
+perpustakaan-frontend   kepluts-frontend   "/docker-entrypoint.â€¦"   frontend   Up 44 seconds             0.0.0.0:8080->80/tcp
 ```
 
 ---
@@ -177,7 +199,7 @@ perpustakaan-frontend   kepluts-frontend   "/docker-entrypoint.…"   frontend  
   ```
 - **Bukti Log Container:**
   ```text
-  perpustakaan-backend | INFO Server running… Local: http://0.0.0.0:8000
+  perpustakaan-backend | INFO Server runningâ€¦ Local: http://0.0.0.0:8000
   perpustakaan-backend | INFO #45 vendor/laravel/octane/bin/frankenphp-worker.php(98): frankenphp_handle_request(...)
   ```
 
